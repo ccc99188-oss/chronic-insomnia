@@ -114,7 +114,7 @@ S("assess", "怎麼評估", render(s3)),
 S("cbti", "首選治療：CBT-I", h4),
 S("drugs", "藥物的位置", render(s5)),
 S("answer", "回到案例", `<p>先自己回答，再點開對照。</p>${caseQA}`),
-S("quiz", "自我測驗", quiz),
+S("quiz", "自我測驗", `<details class="qa quizbox"><summary>開始作答（${quizItems.length} 題）</summary><div>${quiz}</div></details>`),
 S("sources", "出處", `<ol class="refs">${items(refs.split("\n")).map((i, n) => `<li id="ref-${n + 1}">${inline(i.text)}</li>`).join("")}</ol><p class="note">文中標<span class="own">整理</span>的句子是整理者歸納的，沒有單一原文。</p>`),
 ].join("\n\n");
 

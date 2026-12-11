@@ -30,6 +30,7 @@
     if (!el) return;
     if (el.matches("tbody")) { filter("all"); set(el, true); }
     else if (el.matches("details")) el.open = true;
+    else if (el.id === "quiz") el.querySelector("details").open = true;
     else return;
     el.scrollIntoView({ block: "start" });
   };
