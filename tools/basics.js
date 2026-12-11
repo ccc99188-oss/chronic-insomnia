@@ -33,18 +33,33 @@ const take = k => { const n = Object.keys(sec).find(x => x.startsWith(k)); if (!
 
 // ---------- 3P figure: schematic, heights are illustrative ----------
 function figure() {
-  const stages = [["發病前", 34, 0, 0], ["急性期", 34, 62, 0], ["剛變慢性", 34, 34, 30], ["慢性", 34, 12, 62]];
-  const base = 208, line = base - 80, w = 46, x0 = 44, step = 78;
-  const seg = (x, y, h, c) => h ? `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>` : "";
-  const bars = stages.map(([n, a, b, c], i) => {
-    const x = x0 + i * step, ya = base - a, yb = ya - b - (b ? 2 : 0), yc = yb - c - (c ? 2 : 0);
-    return seg(x, ya, a, "p1") + seg(x, yb, b, "p2") + seg(x, yc, c, "p3") + `<text x="${x + w / 2}" y="${base + 20}" text-anchor="middle">${n}</text>`;
-  }).join("");
-  return `<figure class="p3fig"><svg viewBox="14 84 336 152" role="img" aria-labelledby="p3t p3d"><title id="p3t">3P model 示意圖</title><desc id="p3d">發病前只有體質，低於失眠閾值。急性期加上誘發因素，超過閾值。變成慢性後，誘發因素變小，持續因素變大，所以仍在閾值之上。</desc>
-<line class="axis" x1="26" x2="344" y1="${base}" y2="${base}"/>${bars}
-<line class="thr" x1="26" x2="344" y1="${line}" y2="${line}"/><text x="28" y="${line - 7}">失眠閾值</text></svg>
-<ul class="key3"><li><i class="p3"></i>Perpetuating 持續因素</li><li><i class="p2"></i>Precipitating 誘發因素</li><li><i class="p1"></i>Predisposing 體質</li></ul>
-<figcaption>誘發因素變小後，持續因素接手，失眠仍在閾值之上。示意圖，高度不是實際數值。</figcaption></figure>`;
+  // [stage, outcome, bad?, [體質, 誘發, 持續] heights, [誘發 label, 持續 label], case lines]
+  const stages = [
+    ["發病前", "睡得著", 0, [40, 0, 0], [], []],
+    ["急性期", "失眠", 1, [40, 80, 0], ["誘發"], ["工作變動"]],
+    ["慢性期", "還是失眠", 1, [40, 22, 70], ["誘發變小", "持續"], ["工作穩定了", "但提早上床", "擔心睡不著"]],
+    ["CBT-I 後", "睡眠改善", 0, [40, 22, 22], ["誘發", "持續變小"], ["縮短躺床", "修正擔心"]],
+  ];
+  const base = 222, line = base - 98, top = 30, w = 78, col = 90;
+  const cols = stages.map(([name, out, bad, hs, lab, kase], i) => {
+    const cx = col * i + col / 2;
+    let y = base;
+    const segs = hs.map((h, k) => {
+      if (!h) return "";
+      y -= h;
+      const s = `<g class="p${k + 1}"><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${h}" rx="3"/><text x="${cx}" y="${y + h / 2}" dominant-baseline="central">${k ? lab[k - 1] : "體質"}</text></g>`;
+      y -= 2;
+      return s;
+    }).join("");
+    if ((base - y - 2 > 98) !== !!bad) throw new Error("3P: " + name + " on the wrong side of the threshold");
+    return `<text class="out${bad ? " bad" : ""}" x="${cx}" y="18">${out}</text>${segs}<text class="out" x="${cx}" y="${base + 20}">${name}</text>${kase.map((l, n) => `<text class="case" x="${cx}" y="${base + 39 + n * 17}">${l}</text>`).join("")}`;
+  }).join("\n");
+  return `<figure class="p3fig"><svg viewBox="0 0 360 300" role="img" aria-labelledby="p3t p3d"><title id="p3t">3P model 示意圖</title><desc id="p3d">發病前只有體質，低於失眠閾值，睡得著。急性期加上誘發因素（工作變動），超過閾值，開始失眠。慢性期工作穩定了，誘發因素變小，但提早上床和擔心睡不著這些持續因素變大，所以還是失眠。CBT-I 後持續因素變小，回到閾值以下，睡眠改善。</desc>
+<rect class="zone" x="0" y="${top}" width="360" height="${line - top}"/><text class="lab" x="6" y="${top + 16}">失眠區</text>
+<line class="thr" x1="0" x2="360" y1="${line}" y2="${line}"/><text class="lab" x="6" y="${line + 16}">閾值</text>
+<line class="axis" x1="0" x2="360" y1="${base}" y2="${base}"/>
+${cols}</svg>
+<figcaption>示意圖，高度不是實際數值；CBT-I 的效果因人而異。</figcaption></figure>`;
 }
 
 // ---------- calculator (works on calc.js) ----------
