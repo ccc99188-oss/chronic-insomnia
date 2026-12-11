@@ -20,6 +20,8 @@ function render(text) {
   return text.split(/\n\n+/).map(b => b.trim()).filter(Boolean).map(b => {
     const L = b.split("\n");
     if (b.startsWith("|")) return table(L);
+    if (b.startsWith("### ")) return `<h3>${inline(b.slice(4))}</h3>`;
+    if (b === "[圖：調整前後]") return windowFigure();
     if (b.startsWith("> ")) return `<blockquote>${inline(L.map(l => l.replace(/^> ?/, "")).join(""))}</blockquote>`;
     if (/^(-|\d+\.) /.test(b)) { const t = b[0] === "-" ? "ul" : "ol"; return `<${t}>${items(L).map(i => `<li>${inline(i.text)}</li>`).join("")}</${t}>`; }
     const solo = b.match(/^\*\*([^*。]{2,18})\*\*(\s*(?:\[\d\])*)$/);       // a short bold line alone is a sub-heading
@@ -62,9 +64,25 @@ ${cols}</svg>
 <figcaption>示意圖，高度不是實際數值；CBT-I 的效果因人而異。</figcaption></figure>`;
 }
 
+// ---------- sleep window, before and after (the case: 22:00-06:30 in bed, 5.5 h asleep) ----------
+function windowFigure() {
+  const W = 352, x = h => 4 + h / 8.5 * W;
+  const night = [["醒", 1.25], ["睡", 2.25], ["醒", 1], ["睡", 2.25], ["醒", .75], ["睡", 1]];
+  const sum = k => night.filter(n => n[0] === k).reduce((s, n) => s + n[1], 0);
+  if (sum("睡") !== 5.5 || sum("醒") !== 3) throw new Error("sleep window figure does not match the case");
+  let h = 0;
+  const box = (c, from, to, y, label) => `<g class="${c}"><rect x="${(x(from) + .75).toFixed(1)}" y="${y}" width="${(x(to) - x(from) - 1.5).toFixed(1)}" height="36" rx="3"/><text x="${((x(from) + x(to)) / 2).toFixed(1)}" y="${y + 18}" dominant-baseline="central">${label}</text></g>`;
+  const bars = night.map(([k, len]) => box(k === "醒" ? "awk" : "slp", h, h += len, 26, k)).join("");
+  return `<figure class="p3fig"><svg viewBox="0 0 360 194" role="img" aria-labelledby="swt swd"><title id="swt">案例調整前後的躺床時間</title><desc id="swd">現在：22:00 到 06:30 躺床 8.5 小時，睡 5.5 小時，分散在一整晚的清醒時間共 3 小時。調整後：01:00 才上床，06:30 起床，只躺 5.5 小時。</desc>
+<text class="l out" x="4" y="16">現在：躺 8.5 小時，只睡 5.5 小時</text>${bars}
+<text class="l case" x="4" y="78">22:00 上床</text><text class="r case" x="356" y="78">06:30 起床</text>
+<text class="l out" x="4" y="118">調整後：只躺 5.5 小時</text>${box("off", 0, 3, 128, "還不上床")}${box("slp", 3, 8.5, 128, "sleep window")}
+<text class="l case" x="${x(3).toFixed(1)}" y="180">01:00 上床</text><text class="r case" x="356" y="180">06:30 不變</text></svg>
+<figcaption>示意圖。清醒的時段依案例描述畫出，實際分布看睡眠日記。</figcaption></figure>`;
+}
+
 // ---------- calculator (works on calc.js) ----------
-const calc = `<form class="calc js-only" id="calc" aria-labelledby="calc-t">
-<h3 id="calc-t">睡眠效率與 sleep window 計算器</h3>
+const calc = `<details class="qa calcbox js-only"><summary id="calc-t">換個數字算算看</summary><div><form class="calc" id="calc" aria-labelledby="calc-t">
 <fieldset class="seg"><legend class="sr">用途</legend>
 <label><input type="radio" name="mode" value="first" checked><span>第一次設定</span></label><label><input type="radio" name="mode" value="weekly"><span>每週調整</span></label></fieldset>
 <div class="fields">
@@ -73,8 +91,8 @@ const calc = `<form class="calc js-only" id="calc" aria-labelledby="calc-t">
 <label>平均實際睡眠（小時）<input type="number" name="tst" value="5.5" min="1" max="14" step="0.25" inputmode="decimal" required></label>
 </div>
 <output id="calc-out" aria-live="polite"></output>
-<p class="note">預設數字是案例。時間用 1–2 週睡眠日記的平均值。教學練習用，實際執行前先看下方的安全提醒。</p>
-</form>`;
+<p class="note">預設數字是案例。時間用 1–2 週睡眠日記的平均值。教學練習用，實際執行前先看上方的安全提醒。</p>
+</form></div></details>`;
 
 // ---------- page ----------
 const [, goals] = take("學完要會"), [, kase] = take("先看一個案例");
@@ -87,7 +105,6 @@ const flow = `${render(flowIntro)}<ol class="flow">${flowTable.split("\n").slice
 const [, s1] = take("1."), [, s2] = take("2."), [, s3] = take("3."), [, s4] = take("4."), [, s5] = take("5."), [, s6] = take("6."), [, s7] = take("7."), [, refs] = take("出處");
 if (Object.keys(sec).length) throw new Error("unplaced sections: " + Object.keys(sec));
 const after = (html, mark, add) => { if (html.split(mark).length !== 2) throw new Error("marker: " + mark); return html.replace(mark, mark + add); };
-const before = (html, mark, add) => { if (html.split(mark).length !== 2) throw new Error("marker: " + mark); return html.replace(mark, add + mark); };
 const qa = (q, a) => `<details class="qa"><summary>${q}</summary><div>${a}</div></details>`;
 const caseQA = items(s6.split("\n")).map(i => { const m = i.text.match(/^\*\*(.+?)\*\*\s*(.+)$/); return qa(inline(m[1].replace(/：$/, "")), `<p>${inline(m[2])}</p>`); }).join("");
 const quizItems = items(s7.split("\n"));
@@ -100,7 +117,7 @@ const S = (id, h, body) => `<section id="${id}">\n<h2>${h}</h2>\n${body}\n</sect
 const [quote, ...think] = kase.split("\n\n");
 
 const h2 = render(s2).replace("</table></div>", "</table></div>\n" + figure());
-let h4 = before(render(s4), "<p>各版本做法略有不同", calc);
+let h4 = render(s4) + calc;
 h4 = h4.replace(/<p><strong>安全提醒：[\s\S]*?<\/ul>/, m => `<div class="warnline">${m}</div>`);
 if (!h4.includes("warnline")) throw new Error("safety box missing");
 

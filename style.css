@@ -131,12 +131,15 @@ blockquote { margin: 0 0 10px; }
 .p3fig .zone { fill: var(--no-bg); opacity: .55; }
 .p3fig .axis { stroke: var(--muted); } .p3fig .thr { stroke: var(--no); stroke-width: 1.2; stroke-dasharray: 5 4; }
 .p3fig figcaption { margin-top: 10px; font-size: .92rem; color: var(--muted); }
-.p3fig g text { font-weight: 700; }
+.p3fig g text { font-weight: 700; } .p3fig .l { text-anchor: start; } .p3fig .r { text-anchor: end; }
+.slp rect { fill: var(--p1); stroke: var(--p1l); } .slp text { fill: var(--p1t); }
+.awk rect { fill: var(--p2); stroke: var(--p2l); } .awk text { fill: var(--p2t); }
+.off rect { fill: none; stroke: var(--muted); stroke-dasharray: 4 4; } .p3fig .off text { fill: var(--muted); font-weight: 400; }
 .p1 rect { fill: var(--p1); stroke: var(--p1l); } .p1 text { fill: var(--p1t); }
 .p2 rect { fill: var(--p2); stroke: var(--p2l); } .p2 text { fill: var(--p2t); }
 .p3 rect { fill: var(--p3); stroke: var(--p3l); } .p3 text { fill: var(--p3t); }
-.calc { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 16px 0; max-width: 640px; }
-.calc h3 { margin: 0 0 10px; }
+.calc { max-width: 600px; padding-top: 4px; }
+.qa.calcbox > div { padding-left: 14px; }
 .seg { border: 0; padding: 0; margin: 0 0 12px; display: flex; gap: 8px; }
 .seg label { position: relative; }
 .seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -255,7 +258,7 @@ footer { color: var(--muted); font-size: .88rem; padding-top: 16px; padding-bott
 @media (max-width: 720px) and (pointer: coarse) { .bar a { padding: 11px 11px; } }
 @media (prefers-reduced-motion: reduce) { html.ready { scroll-behavior: auto; } * { transition: none !important; } }
 @media print {
-  .bar, .filters, .skip, .pages, .calc, .opts, .score, .refcard { display: none !important; }
+  .bar, .filters, .skip, .pages, .calcbox, .opts, .score, .refcard { display: none !important; }
   .js .quiz li:not([data-r]) .ans { display: block; }
   .hero { background: none; color: #000; padding: 0; } .by { color: #333; }
   .js .matrix tbody:not(.open) .more { display: table-row; }
