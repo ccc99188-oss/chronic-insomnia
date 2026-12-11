@@ -41,9 +41,10 @@ html:not(.js) .js-only { display: none; }
 .by { margin: 14px 0 0; font-size: .9rem; color: #d3dfeb; }
 
 .bar { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
-.bar .in { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-left: 8px; padding-right: 8px; }
+.bar .in { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-left: 8px; padding-right: 8px; }
 .bar a { flex: none; padding: 10px 10px; text-decoration: none; font-weight: 600; font-size: .95rem; }
 .bar a:hover { background: var(--soft); }
+.bar a[aria-current] { box-shadow: inset 0 -3px var(--accent); color: var(--text); }
 
 main { padding-top: 8px; padding-bottom: 24px; }
 section { padding: 24px 0 8px; }
@@ -154,6 +155,37 @@ blockquote { margin: 0 0 10px; }
 .qa summary::before { content: ""; position: absolute; left: 14px; top: 1.45em; width: 7px; height: 7px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: translateY(-50%) rotate(-45deg); }
 .qa[open] summary::before { transform: translateY(-50%) rotate(45deg); }
 .qa div { padding: 0 14px 12px 34px; } .qa p { margin: 0; }
+/* clinic flow: questions run down, exits go right */
+.flow { list-style: none; padding: 0; margin: 16px 0; max-width: 820px; }
+.flow li { max-width: none; margin: 0 0 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 34px; align-items: center; position: relative; }
+.flow li:last-child { margin-bottom: 0; }
+.fq { display: block; background: var(--surface); border: 2px solid var(--accent); border-radius: 8px; padding: 10px 14px; font-weight: 700; text-decoration: none; color: var(--text); line-height: 1.5; }
+.fq:hover { background: var(--soft); }
+.fx { position: relative; line-height: 1.5; padding: 6px 0; }
+.fx b { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 5px; background: var(--maybe-bg); color: var(--maybe); }
+.fx::before { content: ""; position: absolute; left: -34px; width: 26px; top: 50%; border-top: 2px solid var(--muted); }
+.flow li:not(:last-child)::after { content: ""; position: absolute; left: 25%; bottom: -22px; height: 22px; border-left: 2px solid var(--accent); }
+/* quiz */
+.quiz { padding-left: 1.5em; }
+.quiz li { max-width: none; margin: 0 0 22px; }
+.quiz li::marker { font-weight: 700; }
+.quiz p { margin: 0 0 8px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts button, .score button { font: inherit; text-align: left; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--muted); background: var(--surface); color: var(--text); cursor: pointer; }
+.opts button:not([aria-disabled]):hover, .score button:hover { background: var(--soft); }
+.opts button[aria-disabled] { cursor: default; border-color: var(--line); color: var(--muted); }
+.opts .right { background: var(--yes-bg); color: var(--yes) !important; font-weight: 700; } .opts .right::before { content: "✓ "; }
+.opts .wrong { background: var(--no-bg); color: var(--no) !important; } .opts .wrong::before { content: "✕ "; }
+.js .quiz li:not([data-r]) .ans { display: none; }
+.quiz .ans { margin: 10px 0 0; }
+.ans[data-mark]::before { content: attr(data-mark); }
+.score { font-weight: 700; } .score button { margin-left: 10px; }
+/* source card */
+.refcard { position: fixed; z-index: 8; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); display: flex; gap: 8px; align-items: flex-start; background: var(--surface); border: 1px solid var(--muted); border-radius: 10px; padding: 12px 8px 12px 16px; box-shadow: 0 6px 24px rgba(0,0,0,.25); font-size: .92rem; overflow-wrap: anywhere; }
+.refcard[hidden] { display: none; }
+.refcard:focus { outline: none; }
+.refcard p { margin: 0; flex: 1; }
+.refcard button { flex: none; width: 44px; height: 44px; margin: -6px 0; border: 0; background: none; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
 .refs li { scroll-margin-top: 70px; } .refs li:target { background: var(--soft); }
 
 .fold { border-top: 1px solid var(--line); }
@@ -205,6 +237,11 @@ footer { color: var(--muted); font-size: .88rem; padding-top: 16px; padding-bott
   .more .g { display: grid; }
   .more dl > div { grid-template-columns: 84px 1fr; gap: 8px; }
   .p3fig { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .flow li { grid-template-columns: minmax(0, 1fr); margin-bottom: 0; padding-bottom: 14px; }
+  .flow li:not(:last-child)::after { left: 12px; top: 40px; bottom: 0; height: auto; }
+  .fq { z-index: 1; position: relative; }
+  .fx { margin-left: 30px; padding: 8px 0 0; }
+  .fx::before { left: -18px; width: 12px; top: 20px; border-color: var(--accent); }
   .plain { font-size: .88rem; }
   .plain th[scope=row] { min-width: 7em; }
   .plain td { min-width: 6em; }
@@ -212,7 +249,8 @@ footer { color: var(--muted); font-size: .88rem; padding-top: 16px; padding-bott
 @media (max-width: 720px) and (pointer: coarse) { .bar a { padding: 11px 11px; } }
 @media (prefers-reduced-motion: reduce) { html.ready { scroll-behavior: auto; } * { transition: none !important; } }
 @media print {
-  .bar, .filters, .skip, .pages, .calc { display: none; }
+  .bar, .filters, .skip, .pages, .calc, .opts, .score, .refcard { display: none !important; }
+  .js .quiz li:not([data-r]) .ans { display: block; }
   .hero { background: none; color: #000; padding: 0; } .by { color: #333; }
   .js .matrix tbody:not(.open) .more { display: table-row; }
   .matrix thead th { position: static; }

@@ -63,13 +63,24 @@ const calc = `<form class="calc js-only" id="calc" aria-labelledby="calc-t">
 
 // ---------- page ----------
 const [, goals] = take("學完要會"), [, kase] = take("先看一個案例");
+const [, flowMd] = take("看診流程");
+const [flowIntro, flowTable] = flowMd.split("\n\n");
+const flow = `${render(flowIntro)}<ol class="flow">${flowTable.split("\n").slice(2).map(l => {
+  const [q, when, then, to] = l.replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  return `<li><a class="fq" href="#${to}">${inline(q)}</a><div class="fx"><b>${when}</b><span>${inline(then)}</span></div></li>`;
+}).join("")}</ol>`;
 const [, s1] = take("1."), [, s2] = take("2."), [, s3] = take("3."), [, s4] = take("4."), [, s5] = take("5."), [, s6] = take("6."), [, s7] = take("7."), [, refs] = take("出處");
 if (Object.keys(sec).length) throw new Error("unplaced sections: " + Object.keys(sec));
 const after = (html, mark, add) => { if (html.split(mark).length !== 2) throw new Error("marker: " + mark); return html.replace(mark, mark + add); };
 const before = (html, mark, add) => { if (html.split(mark).length !== 2) throw new Error("marker: " + mark); return html.replace(mark, add + mark); };
 const qa = (q, a) => `<details class="qa"><summary>${q}</summary><div>${a}</div></details>`;
 const caseQA = items(s6.split("\n")).map(i => { const m = i.text.match(/^\*\*(.+?)\*\*\s*(.+)$/); return qa(inline(m[1].replace(/：$/, "")), `<p>${inline(m[2])}</p>`); }).join("");
-const quiz = items(s7.split("\n")).map((i, n) => qa(`<b>${n + 1}.</b> ${inline(i.text)}`, `<p>${inline(i.more.join(""))}</p>`)).join("");
+const quizItems = items(s7.split("\n"));
+const quiz = `<ol class="quiz" id="quiz-list">${quizItems.map(i => {
+  const [opt, ans] = i.more, right = ans.match(/^\*\*(.+?)。\*\*/)[1], opts = opt.replace(/^選項：/, "").split("／");
+  if (!opt.startsWith("選項：") || opts.filter(o => o === right).length !== 1) throw new Error("quiz: " + i.text);
+  return `<li><p>${inline(i.text)}</p><div class="opts js-only">${opts.map(o => `<button type="button"${o === right ? " data-ok" : ""}>${o}</button>`).join("")}</div><p class="ans" role="status">${inline(ans)}</p></li>`;
+}).join("")}</ol><p class="score js-only" id="score" role="status"></p>`;
 const S = (id, h, body) => `<section id="${id}">\n<h2>${h}</h2>\n${body}\n</section>`;
 const [quote, ...think] = kase.split("\n\n");
 
@@ -81,6 +92,7 @@ if (!h4.includes("warnline")) throw new Error("safety box missing");
 const main = [
 `<section id="start" class="start"><div><h2>學完要會的四件事</h2>${render(goals)}</div>
 <div class="case"><h2>案例<small>虛構，貫穿全頁</small></h2>${render(quote)}${think.map(render).join("")}</div></section>`,
+S("flow", "看診流程", flow),
 S("diagnosis", "怎麼診斷", render(s1)),
 S("why", "為什麼會變成慢性：3P model", h2),
 S("assess", "怎麼評估", render(s3)),
@@ -96,5 +108,5 @@ write("index.html", frame({
   desc: "給醫學生的慢性失眠基礎課：怎麼診斷、為什麼會持續（3P model）、怎麼評估、CBT-I 怎麼做、藥物放在哪裡。附案例、sleep window 計算器與自我測驗。",
   h1: "認識慢性失眠", lead: "給醫學生的基礎課：怎麼診斷、為什麼會持續、怎麼治療。",
   by: `林俊言醫師整理・2026-12-11<br>一般民眾請看<a href="${FACTORS}">干擾睡眠的八大因素</a>；值班當晚請看<a href="${ONCALL}">值班失眠處置</a>`,
-  nav: [["diagnosis", "診斷"], ["why", "機轉"], ["assess", "評估"], ["cbti", "CBT-I"], ["drugs", "藥物"], ["quiz", "測驗"]], main,
+  nav: [["flow", "流程"], ["diagnosis", "診斷"], ["why", "機轉"], ["assess", "評估"], ["cbti", "CBT-I"], ["drugs", "藥物"], ["quiz", "測驗"]], main,
 }));
