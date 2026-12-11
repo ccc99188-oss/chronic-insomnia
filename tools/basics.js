@@ -117,7 +117,10 @@ const S = (id, h, body) => `<section id="${id}">\n<h2>${h}</h2>\n${body}\n</sect
 const [quote, ...think] = kase.split("\n\n");
 
 const h2 = render(s2).replace("</table></div>", "</table></div>\n" + figure());
-let h4 = render(s4) + calc;
+const [cbti, how, ...extra] = s4.split(/^### /m);      // the one ### part is folded, with the calculator inside
+if (!how || extra.length) throw new Error("section 4 needs exactly one ### part");
+const cut = how.search(/$/m);
+let h4 = render(cbti) + `<details class="qa howto"><summary>${inline(how.slice(0, cut))}</summary><div>${render(how.slice(cut))}${calc}</div></details>`;
 h4 = h4.replace(/<p><strong>安全提醒：[\s\S]*?<\/ul>/, m => `<div class="warnline">${m}</div>`);
 if (!h4.includes("warnline")) throw new Error("safety box missing");
 
