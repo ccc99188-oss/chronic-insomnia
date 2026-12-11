@@ -27,8 +27,11 @@ a { color: var(--accent); }
 .skip:focus { width: auto; height: auto; clip-path: none; background: var(--surface); padding: 8px 12px; z-index: 9; }
 html:not(.js) .js-only { display: none; }
 
-.hero { background: var(--hero); color: #fff; padding: 20px 0 32px; }
+.hero { background: var(--hero); color: #fff; padding: 12px 0 32px; }
 .hero a { color: #fff; }
+.back { display: inline-block; padding: 6px 0; margin: 0 0 10px; font-size: .9rem; color: #fff; opacity: .9; text-decoration: none; }
+.back:hover { opacity: 1; text-decoration: underline; }
+@media print { .back { display: none; } }
 .pages { display: flex; gap: 8px; margin: 0 0 28px; }
 .pages a { padding: 7px 12px; border-radius: 8px; text-decoration: none; font-size: .95rem; border: 1px solid rgba(255,255,255,.35); }
 .pages a[aria-current] { background: #fff; color: #24405e; font-weight: 700; border-color: #fff; }
@@ -165,7 +168,7 @@ blockquote { margin: 0 0 10px; }
 footer { color: var(--muted); font-size: .88rem; padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); }
 
 @media (max-width: 720px) {
-  .hero { padding: 14px 0 22px; }
+  .hero { padding: 8px 0 22px; }
   .pages { margin-bottom: 22px; }
   .start { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
   .fit { font-size: .89rem; }

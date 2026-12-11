@@ -42,6 +42,7 @@ function frame({ file, title, desc, h1, lead, by, nav, main }) {
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="hero"><div class="in">
+  <a class="back" href="https://chunyenlin.com/">← 回作品集</a>
   <nav class="pages" aria-label="網站頁面">${tab("index.html", "認識慢性失眠")}${tab("guidelines.html", "各國指引怎麼說")}</nav>
   <h1>${h1}</h1>
   <p class="lead">${lead}</p>
@@ -53,7 +54,7 @@ ${main}
 </main>
 <footer class="in">
 <p>本頁為醫學教育用途，整理自所列指引與文獻，不能取代個別病人的臨床判斷。</p>
-<p>一般民眾請看<a href="${FACTORS}">干擾睡眠的八大因素</a>。值班當晚的處置請看<a href="${ONCALL}">值班失眠處置</a>。<a href="https://chunyenlin.com/">回到作品集</a></p>
+<p>一般民眾請看<a href="${FACTORS}">干擾睡眠的八大因素</a>。值班當晚的處置請看<a href="${ONCALL}">值班失眠處置</a>。<a href="https://chunyenlin.com/">回作品集</a></p>
 </footer>
 <script src="calc.js?v=${ver}"></script>
 <script src="app.js?v=${ver}"></script>
